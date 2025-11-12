@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="/bootstrap-5.3.8-dist/css/bootstrap.min.css">
+  <script src="/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js"></script>
+</head>
+
+<style>
+  .box {
+    width: 70%;
+    height: 40vh;
+    border: 2px solid red;
+    z-index: 2;
+  }
+</style>
+
+<body>
+
+  <div class="row">
+    <div class="col-12 text-center mt-5">
+      <h1>Note Pad</h1>
+    </div>
+  </div>
+  <div class="container">
+    <div class="row mt-5">
+      <form action="/add" method="post" >
+            <div class="input-group mb-3">
+                <input type="text" class="form-control" placeholder="Enter here...." aria-describedby="basic-addon20 " name="notes" required>
+                <div class="input-group-append">
+                    <button class="btn btn-success" id="basic-addon2">ADD</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+   <div class="container">
+      <div class="row">
+          <table class="table table-bordered" id="table">
+            <thead>
+              <tr>
+                <th>Notes</th>
+                <th style="width: 200px; text-align: center;">Delete</th>
+                <th style="width: 200px; text-align: center;">View</th>
+              </tr>
+            </thead>
+
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+    </div>
+
+  <div class="modal fade" id="myModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Notes</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="modal-content">
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    fetch('/notes').then((resp)=>resp.json())
+    .then((data)=>{populateTable(data)})
+
+        function populateTable(notes) {
+
+            let tableBody = document.getElementById('table-body');
+
+            tableBody.innerHTML = '';
+
+            notes.forEach((i, index) => {
+              let tr = document.createElement('tr');
+
+              let td1 = document.createElement('td');
+              td1.innerText = i;
+
+              let td2 = document.createElement('td');
+              td2.classList.add('text-center');
+              td2.innerHTML = `<a href="/delete?index=${index}"> <button class="btn btn-danger btn-sm">Delete</button></a>`;
+
+              let td3 = document.createElement('td')
+              td3.classList.add('text-center');
+
+              let viewBtn = document.createElement('button');
+              viewBtn.className = 'btn btn-success btn-sm';
+              viewBtn.innerText = 'View';
+
+              viewBtn.setAttribute('data-bs-toggle', 'modal');
+              viewBtn.setAttribute('data-bs-target', '#myModal');
+
+              viewBtn.onclick = function () {
+                document.getElementById('modal-content').innerText = i;
+              };
+
+              td3.append(viewBtn);
+
+              tr.append(td1, td2 , td3);
+              
+              tableBody.append(tr);
+            });
+          }
+
+  </script>
+</body>
+
+</html>
